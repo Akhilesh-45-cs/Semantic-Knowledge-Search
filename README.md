@@ -21,64 +21,7 @@ The assistant enables users to:
 
 The system follows a full extraction → chunking → embedding → retrieval → generation pipeline, with a clear separation between the permanent knowledge base and temporary, session-only uploads:
 
-```
-Company Documents (PDF / DOCX / TXT)      Uploaded File(s) (PDF / DOCX / TXT)
-            │                                          │
-            ▼                                          ▼
-┌─────────────────────────────┐          ┌─────────────────────────────┐
-│  Text Extraction              │          │  Text Extraction              │
-│  pypdf / python-docx          │          │  pypdf / python-docx          │
-└─────────────────────────────┘          └─────────────────────────────┘
-            │                                          │
-            ▼                                          ▼
-┌─────────────────────────────┐          ┌─────────────────────────────┐
-│  Overlapping, section-aware   │          │  Overlapping, section-aware   │
-│  chunking (with metadata)     │          │  chunking (with metadata)     │
-└─────────────────────────────┘          └─────────────────────────────┘
-            │                                          │
-            ▼                                          ▼
-┌─────────────────────────────┐          ┌─────────────────────────────┐
-│  Embeddings                   │          │  Embeddings                   │
-│  sentence-transformers        │          │  sentence-transformers        │
-│  (all-MiniLM-L6-v2)           │          │  (all-MiniLM-L6-v2)           │
-└─────────────────────────────┘          └─────────────────────────────┘
-            │                                          │
-            ▼                                          ▼
-┌─────────────────────────────┐          ┌─────────────────────────────┐
-│  Persistent ChromaDB store    │          │  Temporary, in-memory store   │
-│  (survives across sessions)   │          │  (cleared after the session)  │
-└─────────────────────────────┘          └─────────────────────────────┘
-            │                                          │
-            └───────────────────┬──────────────────────┘
-                                 ▼
-                        User asks a question
-                                 │
-                                 ▼
-                    ┌───────────────────────┐
-                    │  Query Rewriter         │
-                    │  (expands short/vague   │
-                    │  queries, rejects       │
-                    │  meaningless input)     │
-                    └───────────────────────┘
-                                 │
-                                 ▼
-                    ┌───────────────────────┐
-                    │  Hybrid Retrieval       │
-                    │  Semantic search +      │
-                    │  keyword fallback +     │
-                    │  heading-aware match    │
-                    └───────────────────────┘
-                                 │
-                                 ▼
-                    ┌───────────────────────┐
-                    │  LLM (Groq API)         │
-                    │  generates a grounded   │
-                    │  answer from context    │
-                    └───────────────────────┘
-                                 │
-                                 ▼
-                Answer + Source + Location + Similarity Score
-```
+<img width="2947" height="3388" alt="architecture_diagram" src="https://github.com/user-attachments/assets/438c97f5-7446-49b5-813e-30573bd28f5f" />
 
 For multi-document comparison, each uploaded file is chunked and searched **separately**, the retrieved context is grouped document-wise, and the LLM is prompted to produce a document-by-document comparison rather than a single merged answer.
 
